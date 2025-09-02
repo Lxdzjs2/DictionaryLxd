@@ -1,4 +1,6 @@
 import React, {useState} from 'react';
+import {fetchWordData} from "../utils/dictionaryApi.js";
+import { dataWords } from "../data/words.js";
 
 const WordCard = () => {
     const [word, setWord] = useState('');
@@ -7,10 +9,10 @@ const WordCard = () => {
     const [showTranslation, setShowTranslation] = useState(false);
     const [inputValue, setInputValue] = useState('');
 
-    const words = ['hello', 'world', 'cat', 'music', 'code']
+    const wordsData = dataWords
 
     const loadWord = async () => {
-        const randomWord = words[Math.floor(Math.random() * words.length)];
+        const randomWord = wordsData[Math.floor(Math.random() * wordsData.length)];
 
         setLoading(true);
         setShowTranslation(true);
@@ -37,15 +39,14 @@ const WordCard = () => {
     const loadWords = async () => {
         const inputWorld = inputValue.toLowerCase();
 
+        setLoading(true);
+        setShowTranslation(true);
+
         try {
-            const responses = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${inputWorld}`)
-            const data = await responses.json()
+            const {word: fetchWord, meaning: fetchMeaning} = await fetchWordData(inputWorld);
 
-            const WordData = data[0]
-            const meaning = WordData.meanings[0].definitions[0].definition;
-
-            setMeaning(meaning)
-            setWord(WordData.word);
+            setMeaning(fetchMeaning);
+            setWord(fetchWord);
             setInputValue('')
 
             console.log(meaning)
